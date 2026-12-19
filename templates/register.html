@@ -1,0 +1,32 @@
+
+{% extends "base.html" %}
+{% block title %}Register - MediCare{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <h2>Create Account</h2>
+        <p>Start managing your medication schedule.</p>
+
+        <form method="POST">
+            <label>Full Name</label>
+            <input name="name" class="form-control mb-3" required>
+
+            <label>Email Address</label>
+            <input type="email" name="email"
+                   class="form-control mb-3" required>
+
+            <label>Password (minimum 8 characters)</label>
+            <input type="password" name="password"
+                   minlength="8" class="form-control mb-3" required>
+
+            <button class="btn btn-primary w-100">Register</button>
+        </form>
+
+        <p class="mt-3">
+            Already registered?
+            <a href="{{ url_for('login') }}">Login</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

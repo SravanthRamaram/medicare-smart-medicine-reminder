@@ -1,0 +1,266 @@
+
+{% extends "base.html" %}
+{% block title %}Dashboard - MediCare{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
+    <div>
+        <h2>Dashboard</h2>
+        <p class="text-muted">Welcome, {{ current_user.name }}!</p>
+    </div>
+
+    <a href="{{ url_for('add_medicine') }}" class="btn btn-primary">
+        + Add Medicine
+    </a>
+</div>
+
+<div class="row g-3 mt-2">
+    <div class="col-md-4">
+        <div class="stat-card blue">
+            <h6>Total Medicines</h6>
+            <h2>{{ medicines|length }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card green">
+            <h6>Doses Taken</h6>
+            <h2>{{ stats.taken }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card orange">
+            <h6>Adherence Rate</h6>
+            <h2>{{ stats.adherence }}%</h2>
+        </div>
+    </div>
+</div>
+
+<div class="card-box mt-4">
+    <div class="d-flex justify-content-between flex-wrap gap-2">
+        <h4>Today's Medicine Schedule</h4>
+        <button type="button" onclick="enableNotifications()" class="btn btn-primary" >
+            Enable Notifications
+        </button>
+    </div>
+
+    <div class="table-responsive mt-3">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Medicine</th>
+                    <th>Dosage</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in today_items %}
+                <tr>
+                    <td>{{ item.medicine.name }}</td>
+                    <td>{{ item.medicine.dosage }}</td>
+                    <td>{{ item.time }}</td>
+
+                    <td>
+                        {% if item.status == "taken" %}
+                            <span class="badge bg-success">Taken</span>
+                        {% elif item.status == "missed" %}
+                            <span class="badge bg-danger">Missed</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                      
+                        {% if item.status == "pending" %}
+
+                        <button type="button"
+                                class="btn btn-sm btn-success mark-dose"
+                                data-id="{{ item.medicine.id }}"
+                                data-time="{{ item.time }}"
+                                data-status="taken">
+                            Taken
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-sm btn-danger mark-dose"
+                                data-id="{{ item.medicine.id }}"
+                                data-time="{{ item.time }}"
+                                data-status="missed">
+                            Missed
+                        </button>
+
+                        {% endif %}
+
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">
+                        No medicines scheduled for today.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card-box mt-4">
+    <h4>Your Medicines</h4>
+
+    {% for medicine in medicines %}
+    <div class="medicine-item">
+        <div>
+            <h6>{{ medicine.name }}</h6>
+            <small>{{ medicine.dosage }}</small>
+            <p class="text-muted small mb-0">
+                Schedule: {{ medicine.times }}
+            </p>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('delete_medicine', medicine_id=medicine.id) }}"
+              onsubmit="return confirm('Delete this medicine and its history?')">
+            <button class="btn btn-outline-danger btn-sm">Delete</button>
+        </form>
+    </div>
+    {% else %}
+    <p class="text-muted">No medicines added yet.</p>
+    {% endfor %}
+</div>
+
+
+
+
+<script>
+
+    // Enable browser notifications
+    async function enableNotifications() {
+        if (!("Notification" in window)) {
+            alert("Your browser does not support notifications.");
+            return;
+        }
+    
+        const permission = await Notification.requestPermission();
+    
+        if (permission === "granted") {
+            alert("Medicine reminders enabled!");
+            checkReminders();
+        } else {
+            alert("Please allow notifications in browser settings.");
+        }
+    }
+    
+    // Check medicine reminders
+    async function checkReminders() {
+    
+        if (!("Notification" in window) ||
+            Notification.permission !== "granted") return;
+    
+        try {
+            const response = await fetch("/api/due", {
+                cache: "no-store"
+            });
+    
+            if (!response.ok) return;
+    
+            const medicines = await response.json();
+            const now = Date.now();
+    
+            medicines.forEach(medicine => {
+    
+                const date = new Date().toLocaleDateString("en-CA");
+                const key = `reminder-${medicine.id}-${date}-${medicine.time}`;
+    
+                const lastSent = Number(localStorage.getItem(key) || 0);
+    
+                if (now - lastSent >= 30000) {
+    
+                    new Notification("MediCare Medicine Reminder", {
+                        body: `💊 Time to take ${medicine.name} (${medicine.dosage})`,
+                        requireInteraction: true,
+                        tag: key
+                    });
+    
+                    const speech = new SpeechSynthesisUtterance(
+                        `Reminder! It is time to take ${medicine.name}. Please take your medicine now.`
+                    );
+    
+                    speech.lang = "en-IN";
+                    speech.rate = 0.9;
+    
+                    speechSynthesis.cancel();
+                    speechSynthesis.speak(speech);
+    
+                    localStorage.setItem(key, now.toString());
+                }
+            });
+    
+        } catch (error) {
+            console.error("Reminder error:", error);
+        }
+    }
+    
+    // Stop voice when Taken or Missed is clicked
+    document.querySelectorAll(".mark-dose").forEach(button => {
+    
+        button.addEventListener("click", async function () {
+    
+            const medicineId = this.dataset.id;
+            const time = this.dataset.time;
+            const status = this.dataset.status;
+    
+            this.disabled = true;
+    
+            try {
+                const response = await fetch("/api/mark", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        medicine_id: medicineId,
+                        time: time,
+                        status: status
+                    })
+                });
+    
+                const result = await response.json();
+    
+                if (response.ok && result.success) {
+    
+                    // Stop current voice immediately
+                    speechSynthesis.cancel();
+    
+                    alert("Dose marked as " + status + " successfully!");
+    
+                    location.reload();
+    
+                } else {
+                    alert(result.error || "Unable to update dose.");
+                    this.disabled = false;
+                }
+    
+            } catch (error) {
+                console.error("Mark dose error:", error);
+                alert("Something went wrong. Please try again.");
+                this.disabled = false;
+            }
+        });
+    
+    });
+    
+    // Check reminders every 15 seconds
+    checkReminders();
+    setInterval(checkReminders, 15000);
+    
+    </script>
+    
+
+{% endblock %}

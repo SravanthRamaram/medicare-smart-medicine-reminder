@@ -1,0 +1,80 @@
+
+{% extends "base.html" %}
+{% block title %}AI Insights{% endblock %}
+
+{% block content %}
+
+<div class="card-box mt-4">
+    <h2>AI Medication Insights 🤖</h2>
+    <p class="text-muted">
+        Educational predictions based on recorded reminder history.
+    </p>
+
+    <div class="row g-3 mt-2">
+        <div class="col-md-4">
+            <div class="stat-card green">
+                <h6>Adherence Rate</h6>
+                <h2>{{ stats.adherence }}%</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card blue">
+                <h6>Doses Taken</h6>
+                <h2>{{ stats.taken }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card orange">
+                <h6>Doses Missed</h6>
+                <h2>{{ stats.missed }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="mt-4">Predicted Reminder Risk</h4>
+
+    {% for item in predictions %}
+    <div class="border rounded p-3 mb-3">
+        <h6>{{ item.name }}</h6>
+
+        {% if item.risk is not none %}
+            <p>Estimated missed-dose risk: {{ item.risk }}%</p>
+
+            <div class="progress" style="height: 22px;">
+                <div class="progress-bar
+                    {% if item.risk >= 60 %}bg-danger
+                    {% elif item.risk >= 30 %}bg-warning
+                    {% else %}bg-success{% endif %}"
+                    role="progressbar"
+                    data-risk="{{ item.risk }}"
+                    aria-valuenow="{{ item.risk }}"
+                    aria-valuemin="0"
+                    aria-valuemax="100">
+                </div>
+            </div>
+            
+            <script>
+                document.querySelectorAll(".progress-bar").forEach(function(bar) {
+                    let risk = Number(bar.dataset.risk);
+                    bar.style.width = risk + "%";
+                });
+            </script>
+            
+        {% else %}
+            <p class="text-muted">
+                Train the ML model using train_model.py to enable predictions.
+            </p>
+        {% endif %}
+    </div>
+    {% else %}
+    <p>No medicines available for prediction.</p>
+    {% endfor %}
+
+    <div class="alert alert-info mt-3">
+        These predictions are experimental and not medical advice.
+        They must not be used to change medication schedules.
+    </div>
+</div>
+{% endblock %}

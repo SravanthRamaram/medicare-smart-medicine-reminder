@@ -1,0 +1,188 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f4f7fb;
+    font-family: Arial, sans-serif;
+    color: #243047;
+}
+
+.sidebar {
+    position: fixed;
+    width: 245px;
+    height: 100vh;
+    background: #172b4d;
+    padding: 28px 20px;
+    color: white;
+}
+
+.sidebar h3 {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 13px 15px;
+    margin-top: 10px;
+    color: #dce6f5;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: 0.2s;
+}
+
+.sidebar a:hover {
+    background: #315b91;
+    color: white;
+}
+
+.main-content {
+    margin-left: 245px;
+    padding: 25px 35px;
+    min-height: 100vh;
+}
+
+.topbar {
+    background: white;
+    padding: 18px 25px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+}
+
+.topbar h5 {
+    margin: 0;
+    font-weight: bold;
+}
+
+.user-name {
+    color: #315b91;
+    font-weight: 600;
+}
+
+.stat-card {
+    padding: 24px;
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+    border-left: 5px solid #3478db;
+}
+
+.stat-card h6 {
+    color: #667085;
+}
+
+.stat-card h2 {
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+.stat-card.blue {
+    border-color: #3478db;
+}
+
+.stat-card.green {
+    border-color: #22a06b;
+}
+
+.stat-card.orange {
+    border-color: #ed9b35;
+}
+
+.card-box {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+}
+
+.card-box h4 {
+    font-weight: bold;
+}
+
+.medicine-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 17px 5px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.medicine-item:last-child {
+    border-bottom: none;
+}
+
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 75vh;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 430px;
+    padding: 35px;
+    border-radius: 15px;
+    background: white;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+}
+
+.auth-card h2 {
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.form-control {
+    padding: 11px;
+    border-radius: 8px;
+}
+
+.btn {
+    border-radius: 8px;
+    padding: 10px 16px;
+}
+
+.progress-bar {
+    width: 100%;
+    min-height: 20px;
+}
+.progress {
+    height: 12px;
+    border-radius: 10px;
+}
+
+@media (max-width: 768px) {
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        padding: 15px;
+    }
+
+    .sidebar a {
+        display: inline-block;
+        margin: 3px;
+        padding: 8px;
+        font-size: 13px;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 15px;
+    }
+
+    .topbar {
+        padding: 15px;
+    }
+
+    .auth-card {
+        padding: 22px;
+    }
+}
